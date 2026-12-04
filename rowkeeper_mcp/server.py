@@ -26,6 +26,11 @@ MAX_ROWS = 100000
 MAX_SHAPING_ROWS = 100
 Count = Annotated[float, Field(gt=0, le=MAX_ROWS, allow_inf_nan=False)]
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 ESTIMATE = ("An estimate: ribbing, cables, lace and rows that get longer use yarn differently from plain rows. "
             "Buy one dye lot and keep a margin.")
 
@@ -66,7 +71,7 @@ class YarnNeeded(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Yarn needed: skeins to buy for a pattern or from a swatch", annotations=READ_ONLY)
+@server.tool(title="Yarn needed: skeins to buy for a pattern or from a swatch", annotations=_ro("Yarn needed: skeins to buy for a pattern or from a swatch"))
 def calculate_yarn_needed(
     your_skein_length: float = Field(gt=0, le=MAX_LENGTH, allow_inf_nan=False,
                                      description="Length of one skein/ball of the yarn you will use (ball band)"),
@@ -145,7 +150,7 @@ class YarnLeft(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Yarn left in a ball and will it last (yarn chicken)", annotations=READ_ONLY)
+@server.tool(title="Yarn left in a ball and will it last (yarn chicken)", annotations=_ro("Yarn left in a ball and will it last (yarn chicken)"))
 def check_yarn_left(
     remaining_weight: float = Field(ge=0, le=MAX_WEIGHT, allow_inf_nan=False,
                                     description="What the yarn you have weighs now, without the ball band"),
@@ -217,7 +222,7 @@ class GaugeResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Convert a pattern to your gauge (stitches and rows)", annotations=READ_ONLY)
+@server.tool(title="Convert a pattern to your gauge (stitches and rows)", annotations=_ro("Convert a pattern to your gauge (stitches and rows)"))
 def convert_pattern_for_gauge(
     pattern_stitch_gauge: float = Field(gt=0, le=200, allow_inf_nan=False,
                                         description="Pattern gauge: stitches over the span (10 cm or 4 in)"),
@@ -297,7 +302,7 @@ ERRORS = {
 }
 
 
-@server.tool(title="Increase or decrease evenly across a row", annotations=READ_ONLY)
+@server.tool(title="Increase or decrease evenly across a row", annotations=_ro("Increase or decrease evenly across a row"))
 def space_increases_evenly(
     stitches: int = Field(ge=1, le=MAX_STITCHES, description="Stitches on the needle (or in the round) now"),
     change: int = Field(ge=-MAX_STITCHES, le=MAX_STITCHES,
@@ -372,7 +377,7 @@ def _size(mm: float) -> ToolSize:
     return ToolSize(mm=mm, needle_us=k.NEEDLES.get(mm) or None, hook_us=k.HOOKS.get(mm) or None)
 
 
-@server.tool(title="Knitting needle and crochet hook sizes, mm ↔ US", annotations=READ_ONLY)
+@server.tool(title="Knitting needle and crochet hook sizes, mm ↔ US", annotations=_ro("Knitting needle and crochet hook sizes, mm ↔ US"))
 def convert_needle_hook_size(
     mm: float | None = Field(None, gt=0, le=100, allow_inf_nan=False, description="Size in millimetres"),
     us_size: str | None = Field(None, min_length=1, max_length=20,
